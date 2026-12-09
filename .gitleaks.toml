@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+# clé de récupération systemd-cryptenroll
+[[rules]]
+id = "systemd-recovery-key"
+regex = '''\b(?:[cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}\b'''

@@ -1,0 +1,7 @@
+raw/
+*.log
+*.key
+*.pem
+*.img
+*header*
+*recovery*
