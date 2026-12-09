@@ -35,4 +35,32 @@ Résultat : 5 passes sans erreur. Il reste ~1 285 GiB libres pour la sauvegarde.
 
 ## Étapes
 
-## Notes
+### Partition de sauvegarde sur le HDD
+
+    sudo sgdisk -n 2:0:0 -t 2:8309 -c 2:backup /dev/sda
+    sudo cryptsetup luksFormat --type luks2 --label backup-luks /dev/sda2
+    sudo cryptsetup open /dev/sda2 backup
+    sudo mkfs.btrfs -L backup /dev/mapper/backup
+    sudo mount -o compress=zstd,noatime /dev/mapper/backup /mnt/backup
+    sudo btrfs subvolume create /mnt/backup/root /mnt/backup/vm-storage /mnt/backup/tout
+
+Premier `luksFormat` annulé : j'avais tapé `yes` en minuscules, il faut `YES`.
+
+Après `partprobe`, `lsblk -f` n'affichait plus le système de fichiers de `sda1`. C'était juste le cache d'udev : `blkid` lisait bien `ext4 TOUT`.
+
+### Copie des VMs
+
+453 G réels pour 1,3 T apparents (images creuses). Une VM tournait encore au premier passage : arrêtée, puis rsync relancé.
+
+Le HDD est SMR : 1,7 GB/s au début (zones vides et cache), puis des creux à quelques Mo/s quand il réorganise ses bandes. `iostat` montrait `%util` à 100 % et `w_await` au-dessus de 1 s, sans aucune erreur USB ni CRC.
+
+### Timeshift et Pika
+
+Snapshot Timeshift « avant LUKS racine » et sauvegarde Pika vérifiée, les deux sur le disque B (pas touché par la session 1).
+
+Timeshift a d'abord échoué avec `No space left on device` alors qu'il restait 8,8 Go et qu'il fallait 33 Mo. Partition `system-backup` en btrfs pleine de liens durs, probablement les métadonnées. Résolu en supprimant 5 vieux snapshots.
+
+Pika : nettoyage de 3 vieilles archives, de 2,8 à 33 Go libres.
+
+![Vérification Pika](img/02-pika-check-ok.png)
+
