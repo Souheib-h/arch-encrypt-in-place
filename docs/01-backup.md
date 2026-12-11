@@ -1,72 +1,63 @@
-# Sauvegarde
+# 1. Tout sauvegarder avant de toucher aux disques
 
-HDD externe Toshiba 2 To (MQ04UBD200) en USB. C'est un disque SMR, donc les grosses écritures continues finissent par ralentir fortement.
+Chiffrer sur place, c'est réécrire chaque bloc d'une partition. Une coupure au mauvais moment et les données sont perdues. Avant de commencer, je voulais donc que chaque donnée importante existe à au moins deux endroits, dont un sur un disque externe.
 
-## État du disque
+## Le disque externe
 
-Le disque ne se détectait plus. C'était le câble.
+J'avais un HDD Toshiba de 2 To que je croyais mort : il ne se détectait plus. C'était le câble.
 
-![HDD Toshiba avec le nouveau câble, via un hub USB](img/01-hdd-cable.jpeg)
+![Le HDD avec le nouveau câble](img/01-hdd-cable.jpeg)
 
-SMART :
+*Le Toshiba (2 To, SMR) avec le nouveau câble USB 3, branché via un hub.*
 
-- 0 secteur réalloué, 0 en attente, 0 non corrigible
-- 189 erreurs `UDMA_CRC_Error_Count`, toutes de type `ICRC, ABRT` : des erreurs de transmission, pas de surface. Causées par l'ancien câble.
-- Après le repartitionnement avec le nouveau câble : toujours 189. Le câble est bon.
+SMART le confirmait : aucun secteur abîmé, mais 189 erreurs de transmission (`UDMA_CRC_Error_Count`), toutes laissées par l'ancien câble. Après des heures d'écriture avec le nouveau, le compteur n'a pas bougé.
 
-Le test long SMART s'arrête tout seul derrière le boîtier USB (`Aborted by host`). Je m'en passe : la copie suivie d'un `btrfs scrub` relira de toute façon les données.
+Une surprise quand même : c'est un disque **SMR**. Il écrit vite au début, puis s'effondre à quelques Mo/s quand il réorganise ses pistes. Rien de cassé, juste de la patience. Ça m'a coûté des heures sur toutes les copies.
 
-## Repartitionnement
+## Préparer le HDD
 
-Avant : `TOUT` (983 GiB, 175 GiB utilisés) et `PRO` (879 GiB, vide).
+Le disque avait deux partitions : une vieille copie de mes vidéos et une partition vide. J'ai supprimé la vide et réduit l'autre avec GParted.
 
-![État initial](img/01-sda-avant.png)
+![Le HDD après réduction](img/01-sda-shrink-ok.png)
 
-Suppression de `PRO`, réduction de `TOUT` à 578 GiB avec GParted.
+*GParted : TOUT réduite de 983 à 578 Gio, vérification e2fsck sans erreur.*
 
-![Opérations](img/01-sda-operations.png)
+Dans l'espace libéré : une partition LUKS2 avec un btrfs compressé dedans. Une sauvegarde de mes données en clair aurait recréé exactement le problème que je voulais régler.
 
-![Réduction terminée](img/01-sda-shrink-ok.png)
+    sudo sgdisk -n 2:0:0 -t 2:8309 -c 2:backup /dev/sdX
+    sudo cryptsetup luksFormat --type luks2 --label backup-luks /dev/sdX2
+    sudo cryptsetup open /dev/sdX2 backup-luks
+    sudo mkfs.btrfs -L backup /dev/mapper/backup-luks
+    sudo mount -o compress=zstd,noatime /dev/mapper/backup-luks /mnt/backup
 
-`e2fsck` a juste recréé `lost+found`, rien d'autre. J'ai fermé GParted sans sauvegarder le log, donc j'ai reconstruit l'état après coup :
+`sgdisk -n 2:0:0` prend tout l'espace libre après la première partition, sans calcul. Pas de risque de déborder sur la partition voisine.
 
-    sudo parted /dev/sda unit GiB print
-    sudo e2fsck -fn /dev/sda1
+## Ce que j'ai sauvegardé, et où
 
-Résultat : 5 passes sans erreur. Il reste ~1 285 GiB libres pour la sauvegarde.
+| Données | Sur la machine | Sur le HDD |
+|---|---|---|
+| Système (racine) | Snapshot Timeshift | `btrfs send` de la racine |
+| Mon home | Borg (Pika) | Un deuxième dépôt Borg |
+| VMs, ISOs, vidéos | Les originaux | Copies rsync |
 
-## Étapes
+Le deuxième dépôt Borg, sur le HDD, une fois la sauvegarde et la vérification terminées :
 
-### Partition de sauvegarde sur le HDD
+![Pika : sauvegarde vers le HDD vérifiée](img/02-pika-hdd-ok.png)
 
-    sudo sgdisk -n 2:0:0 -t 2:8309 -c 2:backup /dev/sda
-    sudo cryptsetup luksFormat --type luks2 --label backup-luks /dev/sda2
-    sudo cryptsetup open /dev/sda2 backup
-    sudo mkfs.btrfs -L backup /dev/mapper/backup
-    sudo mount -o compress=zstd,noatime /dev/mapper/backup /mnt/backup
-    sudo btrfs subvolume create /mnt/backup/root /mnt/backup/vm-storage /mnt/backup/tout
+Pour la racine, `btrfs send` envoie un snapshot complet, sous-volume compris. Il n'affiche aucune progression : je suivais l'espace occupé avec `watch df`.
 
-Premier `luksFormat` annulé : j'avais tapé `yes` en minuscules, il faut `YES`.
+Pour les copies rsync, la vérification est simple :
 
-Après `partprobe`, `lsblk -f` n'affichait plus le système de fichiers de `sda1`. C'était juste le cache d'udev : `blkid` lisait bien `ext4 TOUT`.
+    sudo rsync -aHAX --dry-run --itemize-changes <source>/ <destination>/
 
-### Copie des VMs
+Aucune ligne de fichier, la copie est complète.
 
-453 G réels pour 1,3 T apparents (images creuses). Une VM tournait encore au premier passage : arrêtée, puis rsync relancé.
+## Ce qui a mal tourné
 
-Le HDD est SMR : 1,7 GB/s au début (zones vides et cache), puis des creux à quelques Mo/s quand il réorganise ses bandes. `iostat` montrait `%util` à 100 % et `w_await` au-dessus de 1 s, sans aucune erreur USB ni CRC.
+**J'ai rempli ma racine à 100 %.** Le bureau avait déjà ouvert le HDD sous un autre nom. Mon `mount` a échoué sans que je le voie, `/mnt/backup` est resté un simple dossier sur la racine, et rsync y a copié mes ISOs jusqu'à saturation. Depuis, chaque copie commence par une vérification :
 
-### Timeshift et Pika
+    mountpoint -q /mnt/backup && sudo rsync ...
 
-Snapshot Timeshift « avant LUKS racine » et sauvegarde Pika vérifiée, les deux sur le disque B (pas touché par la session 1).
+**Timeshift annonçait « disque plein » avec 8,8 Go libres**, pour un snapshot de 33 Mo. Sa partition btrfs était pleine de liens durs, et ce sont sans doute les métadonnées qui manquaient. Supprimer de vieux snapshots a suffi.
 
-Timeshift a d'abord échoué avec `No space left on device` alors qu'il restait 8,8 Go et qu'il fallait 33 Mo. Partition `system-backup` en btrfs pleine de liens durs, probablement les métadonnées. Résolu en supprimant 5 vieux snapshots.
-
-Pika : nettoyage de 3 vieilles archives, de 2,8 à 33 Go libres.
-
-![Vérification Pika](img/02-pika-check-ok.png)
-
-Deuxième dépôt Borg sur le HDD externe (chiffré), avec les mêmes exclusions :
-
-![Pika vers le HDD](img/02-pika-hdd-config.png)
-
+**Les noms de disques changent.** Mes deux NVMe échangent `nvme0` et `nvme1` d'un démarrage à l'autre, et le HDD passe de `sda` à `sdb` selon ce qui est branché. Avant une commande destructive, je désigne toujours une partition par son PARTUUID ou son label.

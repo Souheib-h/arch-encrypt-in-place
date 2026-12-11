@@ -1,33 +1,46 @@
-# arch-luks-tpm-secureboot
+# Chiffrer mon Arch sans réinstaller
 
-Notes sur le chiffrement de mon portable Arch (ThinkPad E14 Gen 5) après coup, sans réinstaller.
+Mon portable (ThinkPad E14 Gen 5) tourne sous Arch depuis des mois : deux disques NVMe, une trentaine de VMs pour mes labs, un dual-boot Debian. Rien n'était chiffré. Si on me le volait, n'importe qui pouvait lire mes disques depuis une clé USB.
 
-Au boot je tape un PIN, le TPM libère la clé de la racine, et les autres partitions s'ouvrent avec des keyfiles. Si le TPM refuse (BIOS mis à jour, disque dans une autre machine), une passphrase prend le relais.
+Je ne voulais pas tout réinstaller. Ce dépôt raconte comment j'ai chiffré le système existant, sur place, partition par partition.
 
-## Setup final
+## Le résultat visé
 
-- Racine btrfs : LUKS2, TPM2 + PIN (PCR 7), passphrase et clé de récupération en secours
-- Partitions secondaires (VMs, vidéos, Timeshift) : LUKS2, keyfiles dans `crypttab`
-- Boot : UKI signée avec sbctl, Secure Boot actif, clés Microsoft gardées pour le dual-boot Debian
-- Pas chiffré : la partition des ISOs, et le dépôt Borg (déjà chiffré par Borg)
+Au démarrage, je tape un PIN court. Le TPM libère la clé de la racine, et les autres partitions s'ouvrent toutes seules. Si le TPM refuse (mise à jour du BIOS, disque dans une autre machine), une passphrase prend le relais.
 
-## Ce que ça couvre, et ce que ça ne couvre pas
+| Partie | Chiffrement | Au quotidien | En secours |
+|---|---|---|---|
+| Racine (btrfs) | LUKS2 | TPM2 + PIN | Passphrase + clé de récupération |
+| VMs, vidéos, Timeshift | LUKS2 | Keyfile sur la racine | Passphrase commune |
+| Démarrage | UKI signée, Secure Boot | Automatique | Clé USB de secours |
 
-Protège contre le vol ou la perte de la machine éteinte, et contre une modification de la chaîne de boot. Ne protège pas une machine volée allumée ou en veille.
+Pas chiffré, volontairement : les ISOs (rien de personnel) et le dépôt Borg (Borg chiffre déjà).
 
-## Étapes
+## Comment j'ai avancé
 
-1. [Sauvegarde](docs/01-backup.md)
-2. [LUKS sur la racine + UKI](docs/02-luks-root.md)
-3. [Partitions secondaires](docs/03-secondary-disks.md)
-4. [Secure Boot](docs/04-secure-boot.md)
-5. [TPM + PIN](docs/05-tpm.md)
-6. [Secours](docs/recovery.md)
+| Étape | État |
+|---|---|
+| [1. Tout sauvegarder](docs/01-backup.md) | ✅ |
+| [2. Chiffrer la racine](docs/02-luks-root.md) | 🔄 préparation faite |
+| [3. Chiffrer les autres partitions](docs/03-secondary-disks.md) | 🔄 en cours |
+| [4. Secure Boot](docs/04-secure-boot.md) | ⬜ |
+| [5. TPM + PIN](docs/05-tpm.md) | ⬜ |
+| [En cas de problème](docs/recovery.md) | ⬜ à tester |
 
-## Liens
+## Ce que ça protège, et ce que ça ne protège pas
 
-- https://wiki.archlinux.org/title/Dm-crypt/Device_encryption
-- https://wiki.archlinux.org/title/Unified_kernel_image
-- https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot
-- https://wiki.archlinux.org/title/Trusted_Platform_Module
-- https://www.freedesktop.org/software/systemd/man/latest/systemd-cryptenroll.html
+Ça protège contre le vol ou la perte de la machine éteinte, et contre quelqu'un qui modifierait la chaîne de démarrage pour récupérer mon PIN.
+
+Ça ne protège pas une machine volée allumée ou en veille : la clé est alors en mémoire.
+
+## Ce que ce dépôt ne contient pas
+
+Aucune passphrase, aucun keyfile, aucune clé de récupération, aucune sauvegarde d'en-tête LUKS, aucune clé privée Secure Boot. Les UUID et numéros de série sont remplacés quand ils n'apportent rien.
+
+## Références
+
+- [Arch Wiki : dm-crypt/Device encryption](https://wiki.archlinux.org/title/Dm-crypt/Device_encryption) (surtout « Encrypt an existing unencrypted file system »)
+- [Arch Wiki : Unified kernel image](https://wiki.archlinux.org/title/Unified_kernel_image)
+- [Arch Wiki : Secure Boot](https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot)
+- [Arch Wiki : Trusted Platform Module](https://wiki.archlinux.org/title/Trusted_Platform_Module)
+- [systemd-cryptenroll(1)](https://www.freedesktop.org/software/systemd/man/latest/systemd-cryptenroll.html)
