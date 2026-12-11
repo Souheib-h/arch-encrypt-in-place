@@ -6,6 +6,8 @@ HDD externe Toshiba 2 To (MQ04UBD200) en USB. C'est un disque SMR, donc les gros
 
 Le disque ne se détectait plus. C'était le câble.
 
+![HDD Toshiba avec le nouveau câble, via un hub USB](img/01-hdd-cable.jpeg)
+
 SMART :
 
 - 0 secteur réalloué, 0 en attente, 0 non corrigible
@@ -63,4 +65,8 @@ Timeshift a d'abord échoué avec `No space left on device` alors qu'il restait 
 Pika : nettoyage de 3 vieilles archives, de 2,8 à 33 Go libres.
 
 ![Vérification Pika](img/02-pika-check-ok.png)
+
+Deuxième dépôt Borg sur le HDD externe (chiffré), avec les mêmes exclusions :
+
+![Pika vers le HDD](img/02-pika-hdd-config.png)
 
