@@ -25,6 +25,7 @@ Pas chiffré, volontairement : les ISOs (rien de personnel) et le dépôt Borg (
 | [3. Chiffrer les autres partitions](docs/03-secondary-disks.md) | 🔄 En cours |
 | [4. Secure Boot](docs/04-secure-boot.md) | ⬜ Pas encore fait |
 | [5. TPM + PIN](docs/05-tpm.md) | ⬜ Pas encore fait |
+| 6. Chiffrer Debian (TPM + PIN) | ⬜ Pas encore fait |
 | [En cas de problème](docs/recovery.md) | ⬜ Pas encore testé |
 
 ## Ce que ça protège, et ce que ça ne protège pas

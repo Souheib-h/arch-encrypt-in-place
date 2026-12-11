@@ -86,4 +86,4 @@ Et une ligne dans `/etc/crypttab` pour l'ouvrir au démarrage :
 
 **Les keyfiles.** Ils doivent être rangés sur une racine **chiffrée**. Tant que la racine ne l'est pas, n'importe qui pourrait les lire sur le disque. En attendant, les partitions s'ouvrent avec la passphrase commune.
 
-**Debian.** Arch et Debian partagent la même partition Timeshift. Une fois chiffrée, Arch l'ouvrira avec son keyfile, mais Debian n'en aura pas : sa racine est en clair, un keyfile y serait lisible par tous. À trancher avant de chiffrer cette partition.
+**Debian.** Arch et Debian partagent la partition Timeshift, et Debian monte aussi la partition des VMs. Sa racine est en clair : un keyfile y serait lisible par tous. Décision : Debian sera chiffré à son tour, avec TPM + PIN, et gardera ses snapshots Timeshift sur sa propre racine. En attendant, il démarre sans ses VMs (son fstab a `nofail`).
