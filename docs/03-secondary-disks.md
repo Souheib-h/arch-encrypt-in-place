@@ -29,7 +29,7 @@ Le fstab ne change pas : l'UUID du système de fichiers reste le même. Il suffi
 
 ### Les VMs
 
-🔄 En cours.
+✅ Terminé.
 
 Avant de démonter, il faut arrêter libvirt, sinon la partition reste occupée.
 
@@ -37,11 +37,46 @@ J'ai oublié le `umount`. Pas de dégât : `e2fsck` et `resize2fs` refusent de t
 
 `e2fsck` m'a ensuite proposé d'optimiser les « extent trees » de dizaines de fichiers. Ce n'est pas une erreur : mes images de VM étaient très fragmentées, et il propose de compacter leur index.
 
-Le chiffrement de 600 Go tourne à ~127 Mo/s, soit un peu plus d'une heure : `reencrypt` journalise chaque bloc avant de l'écrire, pour pouvoir reprendre en cas de coupure.
+Le chiffrement a pris **3 h 29 min** pour 600 Go, contre 25 min pour les vidéos sur l'autre disque :
+
+![Les deux chiffrements terminés](img/03-chiffrement-termine.png)
+
+*En haut les VMs (49 Mio/s), en bas les vidéos (186 Mio/s).*
+
+Le NVMe des VMs écrit vite tant que son cache rapide tient, puis tombe très bas sur une réécriture complète. Et `reencrypt` journalise chaque bloc avant de l'écrire, pour pouvoir reprendre en cas de coupure.
+
+À la réouverture, j'ai tapé les commandes dans un autre terminal, où la variable `$VM` n'existait pas. Tout a échoué proprement, sauf une ligne ajoutée à `crypttab` avec un UUID vide. Supprimée avant de redémarrer.
+
+    vm-storage UUID=<UUID LUKS> none luks,discard
+
+![VMs rouvertes](img/03-vms-rouverte.png)
+
+*La partition est en LUKS2 (AES-XTS 512 bits), montée sur le dossier de libvirt, et les deux partitions sont dans `crypttab`.*
 
 ### Les vidéos
 
-⬜ Pas encore fait.
+✅ Terminé.
+
+Rien de particulier à arrêter : fermer le lecteur vidéo et Dolphin, puis démonter. `e2fsck` a juste recréé `lost+found`, absent depuis longtemps.
+
+`Tout` est sur l'autre NVMe, donc je l'ai chiffrée pendant que les VMs tournaient encore : chaque disque travaille de son côté, sans ralentir l'autre.
+
+274 Gio en 25 minutes, 186 Mio/s en moyenne. Le débit a commencé à 480 Mio/s, puis il est tombé une fois le cache rapide du SSD rempli : la vitesse annoncée d'un SSD n'est pas celle d'une réécriture complète.
+
+Ensuite, ouverture et remontage :
+
+    sudo cryptsetup open $TOUT tout
+    sudo e2fsck -f /dev/mapper/tout
+    sudo resize2fs /dev/mapper/tout
+    sudo mount /dev/mapper/tout ~/Videos
+
+Et une ligne dans `/etc/crypttab` pour l'ouvrir au démarrage :
+
+    tout UUID=<UUID LUKS> none luks,discard
+
+![Tout rouverte après chiffrement](img/03-tout-rouverte.png)
+
+*La partition est maintenant `crypto_LUKS`, ouverte avec la passphrase commune, puis agrandie et remontée sur ~/Videos.*
 
 ### Timeshift
 
