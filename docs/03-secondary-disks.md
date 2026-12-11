@@ -1,6 +1,6 @@
 # 3. Chiffrer les autres partitions
 
-🔄 En cours.
+✅ Terminé.
 
 Trois partitions contiennent des données personnelles : mes VMs, mes vidéos et les snapshots Timeshift.
 
@@ -80,7 +80,49 @@ Et une ligne dans `/etc/crypttab` pour l'ouvrir au démarrage :
 
 ### Timeshift
 
-⬜ Pas encore fait.
+✅ Terminé.
+
+La partition des snapshots Timeshift : btrfs, 114 GiB, partagée avec Debian. Elle n'est montée par Timeshift qu'au moment d'un snapshot, donc je l'ai chiffrée directement depuis My-ship, sans clé USB. J'ai seulement coupé `cronie` pendant l'opération, pour qu'aucun snapshot planifié ne la monte en plein chiffrement.
+
+Pour du btrfs, la réduction de 64 MiB se fait partition montée :
+
+```bash
+sudo systemctl stop cronie
+sudo btrfs check --readonly $SB
+sudo mount $SB /mnt
+sudo btrfs filesystem resize -64M /mnt
+sudo umount /mnt
+sudo systemd-inhibit --what=sleep:idle:handle-lid-switch \
+  cryptsetup reencrypt --encrypt --type luks2 --reduce-device-size 32M $SB
+```
+
+`systemd-inhibit` empêche la mise en veille pendant le chiffrement, même écran fermé.
+
+Durée : 12 minutes, à 164 MiB/s. C'est beaucoup plus rapide que les autres, parce que la partition n'était remplie qu'à 40 %.
+
+![Chiffrement de la partition Timeshift terminé](img/03-system-backup-chiffree.png)
+
+Ensuite, je rouvre la partition, je rends les 64 MiB et je vérifie les données avec un scrub :
+
+```bash
+sudo cryptsetup open $SB system-backup
+sudo mount /dev/mapper/system-backup /mnt
+sudo btrfs filesystem resize max /mnt
+sudo btrfs scrub start -B /mnt
+```
+
+![Scrub sans erreur, snapshots présents](img/03-system-backup-scrub.png)
+
+Comme pour les deux autres partitions, un keyfile sur la racine chiffrée et une ligne dans `/etc/crypttab`. Timeshift n'a rien eu à reconfigurer : il retrouve son disque grâce à l'UUID du btrfs, qui ne change pas avec un chiffrement sur place. `sudo timeshift --list` affiche `Status : OK` et les 8 snapshots.
+
+**Erreur faite :** j'ai collé deux fois le bloc du keyfile. Le deuxième `dd` a écrasé le premier keyfile, et un slot LUKS s'est retrouvé avec une clé qui n'existait plus. Il faut repérer le bon slot, puis supprimer l'autre :
+
+```bash
+for s in 0 1 2; do sudo cryptsetup open --test-passphrase --key-file /etc/cryptsetup-keys.d/system-backup.key --key-slot $s $SB 2>/dev/null && echo "slot $s = keyfile actuel"; done
+sudo cryptsetup luksKillSlot $SB 1
+```
+
+**Pour Debian :** il ne peut plus écrire ses snapshots sur cette partition tant qu'il n'est pas chiffré lui aussi. Ses anciens snapshots restent intacts et lisibles depuis Arch.
 
 ## Ouverture automatique au démarrage
 
