@@ -2,7 +2,7 @@
 
 🔄 Préparation faite, chiffrement pas encore fait.
 
-La racine est la partie délicate : on ne peut pas chiffrer un système en train de tourner dessus. Il faut démarrer sur autre chose. J'ai utilisé ma clé USB d'administration (un Arch installé sur une clé Ventoy), plus pratique qu'une ISO : navigateur, tmux, mes alias.
+La racine est la partie délicate : on ne peut pas chiffrer un système en train de tourner dessus. Il faut démarrer sur autre chose. Je vais utiliser ma clé USB d'administration (un Arch installé sur une clé Ventoy), plus pratique qu'une ISO : navigateur, tmux, mes alias.
 
 ## Ce que j'ai préparé avant
 
