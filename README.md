@@ -21,7 +21,7 @@ Pas chiffré, volontairement : les ISOs (rien de personnel) et le dépôt Borg (
 | Étape | État |
 |---|---|
 | [1. Tout sauvegarder](docs/01-backup.md) | ✅ Terminé |
-| [2. Chiffrer la racine](docs/02-luks-root.md) | 🔄 En cours |
+| [2. Chiffrer la racine](docs/02-luks-root.md) | ✅ Terminé |
 | [3. Chiffrer les autres partitions](docs/03-secondary-disks.md) | 🔄 En cours |
 | [4. Secure Boot](docs/04-secure-boot.md) | ⬜ Pas encore fait |
 | [5. TPM + PIN](docs/05-tpm.md) | ⬜ Pas encore fait |
