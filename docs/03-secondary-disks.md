@@ -82,8 +82,33 @@ Et une ligne dans `/etc/crypttab` pour l'ouvrir au démarrage :
 
 ⬜ Pas encore fait.
 
+## Ouverture automatique au démarrage
+
+**Ce qui a mal tourné d'abord :** au premier redémarrage après le chiffrement des vidéos et des VMs, deux invites de passphrase sont apparues en même temps et se sont mélangées. `vm-storage` n'a pas pu s'ouvrir, et comme la ligne du fstab n'avait pas `nofail`, le système est parti en mode urgence.
+
+**La correction**, faite en chroot depuis Ext-access : un fichier de clé par partition, rangé sur la racine chiffrée.
+
+```bash
+dd if=/dev/urandom of=/etc/cryptsetup-keys.d/tout.key bs=512 count=1
+dd if=/dev/urandom of=/etc/cryptsetup-keys.d/vm-storage.key bs=512 count=1
+chmod 700 /etc/cryptsetup-keys.d
+chmod 400 /etc/cryptsetup-keys.d/*.key
+cryptsetup luksAddKey <partition-tout> /etc/cryptsetup-keys.d/tout.key
+cryptsetup luksAddKey <partition-vm-storage> /etc/cryptsetup-keys.d/vm-storage.key
+```
+
+Dans `/etc/crypttab`, le champ clé reste à `none` : systemd va chercher tout seul `/etc/cryptsetup-keys.d/<nom>.key`.
+
+```
+tout        UUID=<UUID-LUKS-tout>        none luks,discard
+vm-storage  UUID=<UUID-LUKS-vm-storage>  none luks,discard
+```
+
+Dans `/etc/fstab`, j'ai ajouté `nofail,x-systemd.device-timeout=10s` aux deux lignes : si une partition ne s'ouvre pas, le système démarre quand même.
+
+Résultat : une seule passphrase au démarrage, celle de la racine. Les deux autres partitions s'ouvrent seules. La passphrase commune reste dans leurs slots, en secours.
+
 ## Ce qui reste à régler
 
-**Les keyfiles.** Ils doivent être rangés sur une racine **chiffrée**. Tant que la racine ne l'est pas, n'importe qui pourrait les lire sur le disque. En attendant, les partitions s'ouvrent avec la passphrase commune.
-
 **Debian.** Arch et Debian partagent la partition Timeshift, et Debian monte aussi la partition des VMs. Sa racine est en clair : un keyfile y serait lisible par tous. Décision : Debian sera chiffré à son tour, avec TPM + PIN, et gardera ses snapshots Timeshift sur sa propre racine. En attendant, il démarre sans ses VMs (son fstab a `nofail`).
+
