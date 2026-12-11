@@ -1,6 +1,8 @@
-# 1. Tout sauvegarder avant de toucher aux disques
+# 1. Tout sauvegarder
 
-Chiffrer sur place, c'est réécrire chaque bloc d'une partition. Une coupure au mauvais moment et les données sont perdues. Avant de commencer, je voulais donc que chaque donnée importante existe à au moins deux endroits, dont un sur un disque externe.
+✅ Terminé.
+
+Chiffrer sur place, c'est réécrire chaque bloc d'une partition. Une coupure au mauvais moment et les données sont perdues. Avant de commencer, je voulais que chaque donnée importante existe à au moins deux endroits, dont un sur un disque externe.
 
 ## Le disque externe
 
@@ -12,7 +14,7 @@ J'avais un HDD Toshiba de 2 To que je croyais mort : il ne se détectait plus. C
 
 SMART le confirmait : aucun secteur abîmé, mais 189 erreurs de transmission (`UDMA_CRC_Error_Count`), toutes laissées par l'ancien câble. Après des heures d'écriture avec le nouveau, le compteur n'a pas bougé.
 
-Une surprise quand même : c'est un disque **SMR**. Il écrit vite au début, puis s'effondre à quelques Mo/s quand il réorganise ses pistes. Rien de cassé, juste de la patience. Ça m'a coûté des heures sur toutes les copies.
+Une surprise quand même : c'est un disque **SMR**. Il écrit vite au début, puis tombe à quelques Mo/s quand il réorganise ses pistes. Rien de cassé, juste de la patience : ça m'a coûté des heures sur toutes les copies.
 
 ## Préparer le HDD
 
@@ -20,7 +22,7 @@ Le disque avait deux partitions : une vieille copie de mes vidéos et une partit
 
 ![Le HDD après réduction](img/01-sda-shrink-ok.png)
 
-*GParted : TOUT réduite de 983 à 578 Gio, vérification e2fsck sans erreur.*
+*GParted : la partition réduite de 983 à 578 Go, vérification e2fsck sans erreur.*
 
 Dans l'espace libéré : une partition LUKS2 avec un btrfs compressé dedans. Une sauvegarde de mes données en clair aurait recréé exactement le problème que je voulais régler.
 
@@ -40,17 +42,19 @@ Dans l'espace libéré : une partition LUKS2 avec un btrfs compressé dedans. Un
 | Mon home | Borg (Pika) | Un deuxième dépôt Borg |
 | VMs, ISOs, vidéos | Les originaux | Copies rsync |
 
-Le deuxième dépôt Borg, sur le HDD, une fois la sauvegarde et la vérification terminées :
+**Racine.** `btrfs send` envoie un snapshot complet, sous-volume compris. Il n'affiche aucune progression : je suivais l'espace occupé avec `watch df`.
+
+**Home.** Un deuxième dépôt Pika sur le HDD, avec les mêmes exclusions que le premier :
 
 ![Pika : sauvegarde vers le HDD vérifiée](img/02-pika-hdd-ok.png)
 
-Pour la racine, `btrfs send` envoie un snapshot complet, sous-volume compris. Il n'affiche aucune progression : je suivais l'espace occupé avec `watch df`.
+*Pika : le dépôt du HDD, sauvegarde et vérification d'intégrité terminées.*
 
-Pour les copies rsync, la vérification est simple :
+**VMs, ISOs, vidéos.** Copiées avec rsync, puis vérifiées :
 
     sudo rsync -aHAX --dry-run --itemize-changes <source>/ <destination>/
 
-Aucune ligne de fichier, la copie est complète.
+Aucune ligne de fichier : la copie est complète.
 
 ## Ce qui a mal tourné
 

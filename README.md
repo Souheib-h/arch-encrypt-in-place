@@ -12,20 +12,20 @@ Au démarrage, je tape un PIN court. Le TPM libère la clé de la racine, et les
 |---|---|---|---|
 | Racine (btrfs) | LUKS2 | TPM2 + PIN | Passphrase + clé de récupération |
 | VMs, vidéos, Timeshift | LUKS2 | Keyfile sur la racine | Passphrase commune |
-| Démarrage | UKI signée, Secure Boot | Automatique | Clé USB de secours |
+| Démarrage | UKI signée, Secure Boot | Automatique | Clé USB d'administration |
 
 Pas chiffré, volontairement : les ISOs (rien de personnel) et le dépôt Borg (Borg chiffre déjà).
 
-## Comment j'ai avancé
+## Avancement
 
 | Étape | État |
 |---|---|
-| [1. Tout sauvegarder](docs/01-backup.md) | ✅ |
-| [2. Chiffrer la racine](docs/02-luks-root.md) | 🔄 préparation faite |
-| [3. Chiffrer les autres partitions](docs/03-secondary-disks.md) | 🔄 en cours |
-| [4. Secure Boot](docs/04-secure-boot.md) | ⬜ |
-| [5. TPM + PIN](docs/05-tpm.md) | ⬜ |
-| [En cas de problème](docs/recovery.md) | ⬜ à tester |
+| [1. Tout sauvegarder](docs/01-backup.md) | ✅ Terminé |
+| [2. Chiffrer la racine](docs/02-luks-root.md) | 🔄 En cours |
+| [3. Chiffrer les autres partitions](docs/03-secondary-disks.md) | 🔄 En cours |
+| [4. Secure Boot](docs/04-secure-boot.md) | ⬜ Pas encore fait |
+| [5. TPM + PIN](docs/05-tpm.md) | ⬜ Pas encore fait |
+| [En cas de problème](docs/recovery.md) | ⬜ Pas encore testé |
 
 ## Ce que ça protège, et ce que ça ne protège pas
 
