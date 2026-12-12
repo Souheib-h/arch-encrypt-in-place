@@ -80,8 +80,6 @@ sudo efibootmgr --create-only --disk /dev/nvmeXn1 --part 1 --label "Debian (UKI)
 
 J'ai simplement copié les keyfiles d'Arch pour ces trois partitions : ce sont déjà des clés valides, pas besoin de nouveaux slots. Une ligne chacune dans le crypttab de Debian, et `x-systemd.device-timeout=30s` dans son fstab.
 
-À ne jamais faire : démarrer Arch et Debian en même temps sur ces partitions, par exemple Debian dans une VM d'Arch. Deux systèmes qui montent le même ext4 en même temps le corrompent.
-
 Debian ouvre aussi la partition Timeshift avec le keyfile d'Arch : ses snapshots restent en dehors de sa racine, comme ceux d'Arch. Sa config Timeshift n'a pas eu à changer, car l'UUID du btrfs survit au chiffrement sur place.
 
 ![Timeshift sur Debian : partition chiffrée, premier snapshot](img/06-timeshift-debian.jpg)
