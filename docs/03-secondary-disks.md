@@ -124,6 +124,18 @@ sudo cryptsetup luksKillSlot $SB 1
 
 **Pour Debian :** il ne peut plus écrire ses snapshots sur cette partition tant qu'il n'est pas chiffré lui aussi. Ses anciens snapshots restent intacts et lisibles depuis Arch.
 
+### Les ISO
+
+✅ Terminé.
+
+Au départ, je voulais laisser cette partition en clair : elle ne contient que des ISO publiques. Mais la liste des images en dit long sur ce que je fais, et le chiffrement ne coûte presque rien. Même méthode que pour les vidéos, directement depuis My-ship.
+
+Durée : 26 minutes pour 99 GiB, à 65 MiB/s.
+
+![Chiffrement de la partition des ISO terminé](img/03-iso-chiffree.png)
+
+**Erreur faite :** j'ai collé `script` et les commandes de préparation dans le même bloc. `script` ouvre un nouveau shell, qui a avalé les lignes suivantes. Le chiffrement a donc démarré sur une partition encore montée, et `cryptsetup` a refusé : `Failed to open ... in exclusive mode`. Rien n'a été écrit. Ces lignes avalées ont fini par tourner plus tard, au moment du `exit`, dans l'ancien shell. La leçon : lancer `script` seul, puis coller la suite.
+
 ## Ouverture automatique au démarrage
 
 **Ce qui a mal tourné d'abord :** au premier redémarrage après le chiffrement des vidéos et des VMs, deux invites de passphrase sont apparues en même temps et se sont mélangées. `vm-storage` n'a pas pu s'ouvrir, et comme la ligne du fstab n'avait pas `nofail`, le système est parti en mode urgence.

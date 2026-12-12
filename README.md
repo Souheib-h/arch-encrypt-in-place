@@ -11,10 +11,10 @@ Au démarrage, je tape un PIN court. Le TPM libère la clé de la racine, et les
 | Partie | Chiffrement | Au quotidien | En secours |
 |---|---|---|---|
 | Racine (btrfs) | LUKS2 | TPM2 + PIN | Passphrase + clé de récupération |
-| VMs, vidéos, Timeshift | LUKS2 | Keyfile sur la racine | Passphrase commune |
+| VMs, vidéos, Timeshift, ISO | LUKS2 | Keyfile sur la racine | Passphrase commune |
 | Démarrage | UKI signée, Secure Boot | Automatique | Clé USB d'administration |
 
-Pas chiffré, volontairement : les ISOs (rien de personnel) et le dépôt Borg (Borg chiffre déjà).
+Pas chiffré, volontairement : le dépôt Borg (Borg chiffre déjà) et la partition EFI (le firmware doit la lire, Secure Boot la protégera par signature).
 
 ## Avancement
 
