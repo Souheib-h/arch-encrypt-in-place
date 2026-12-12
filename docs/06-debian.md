@@ -1,6 +1,6 @@
 # 6. Chiffrer Debian
 
-🔄 En cours : tout est prêt, il reste le premier démarrage.
+✅ Terminé.
 
 Debian est mon hôte KVM sans écran, en dual boot sur le même SSD qu'Arch. Il monte aussi les partitions des VMs et des ISO. Tant que sa racine restait en clair, il ne pouvait pas avoir de keyfiles pour ces partitions : ils auraient été lisibles par n'importe qui. Il fallait donc le chiffrer à son tour.
 
@@ -110,16 +110,40 @@ L'en-tête LUKS a été sauvegardé sur le HDD **après** l'enrôlement, pour co
 
 Rappel : Debian est un serveur sans écran. Avec un PIN, chaque redémarrage demande d'être devant la machine.
 
-## Ce qui a mal tourné
+## Ce qui a mal tourné pendant la préparation
 
 - Le paquet s'appelle `sbsigntool` sous Debian, `sbsigntools` sous Arch.
 - L'ESP est montée en `fmask=0077` : un `ls` avec joker, lancé sans `sudo`, ne trouve rien.
 - `/etc/crypttab` n'est lisible que par root : mon premier `grep` sans `sudo` a laissé le crypttab de Debian vide.
 - Les commandes collées après un `exit` de chroot se perdent : Debian est resté monté.
 
+## Ce qui a coincé au premier démarrage
+
+**Le PIN refusé.** J'avais enrôlé le TPM depuis Arch, avec son systemd 262. Debian démarre avec systemd 257, qui n'a pas su utiliser ce jeton : le PIN était refusé, et Debian retombait sur la passphrase. Le test fait depuis Arch passait, justement parce qu'il utilisait la même version de systemd des deux côtés.
+
+La correction : enrôler le TPM **depuis Debian lui-même**. Pour éviter de taper la longue passphrase à la console, j'ai ajouté depuis Arch une passphrase temporaire courte (la longue se colle depuis le gestionnaire de mots de passe), puis lancé sur Debian un petit script qui vérifie que la temporaire est bien dans le slot attendu, enrôle le TPM avec `PASSWORD=` pour ne la taper qu'une fois, et supprime ce slot avec `luksKillSlot -q`.
+
+| Slot | Rôle |
+|---|---|
+| 0 | Passphrase Debian, en secours |
+| 1 | Clé de récupération, en secours |
+| 4 | TPM + PIN, au quotidien |
+
+**L'entrée de démarrage invisible.** Créée avec `--create-only`, elle n'apparaissait pas dans le menu F12 : le firmware Lenovo n'y affiche que les entrées présentes dans le `BootOrder`. Il a fallu l'y ajouter avec `efibootmgr -o`. Pour démarrer Debian une seule fois depuis Arch : `sudo efibootmgr --bootnext <numéro>`.
+
+**Un démarrage illisible.** Les avertissements du noyau s'imprimaient par-dessus l'invite du PIN. Je voulais garder le défilement des lignes de systemd, donc pas de `quiet` : seulement `loglevel=3 rd.udev.log_level=3`, qui masque les messages du noyau sans toucher à ceux de systemd. Même réglage sur Arch.
+
+**Le clavier bloqué.** De temps en temps, le message `atkbd serio0: Failed to enable keyboard` apparaissait, et le clavier interne ne répondait plus à l'invite. Il fallait éteindre de force. `i8042.reset=1` dans la cmdline des deux systèmes réinitialise le contrôleur du clavier au démarrage. En attendant, un clavier USB fonctionne toujours à cette étape.
+
+**Un piège évité.** L'entrée de démarrage pointait vers un fichier portant le numéro de version du noyau. Après une mise à jour suivie d'un `autoremove`, elle aurait pointé vers un fichier supprimé. Un petit script, appelé par les hooks du noyau, copie maintenant la dernière UKI vers un nom fixe, `EFI/Linux/debian.efi`, et l'entrée `Debian (stable)` pointe vers ce fichier.
+
+Ces réglages sont faits par un script unique, lancé sur Debian, qui commence par un diagnostic et finit par un bilan.
+
+## Le résultat
+
+![Menu F12 : Arch zen, Arch lts, Debian](img/06-menu-demarrage.jpg)
+
 ## Reste à faire
 
-- Premier démarrage : F12, `Debian (UKI)`, PIN
-- `apt full-upgrade`, en vérifiant que la nouvelle UKI est générée et signée
-- Supprimer l'ancienne entrée GRUB `debian`, qui ne peut plus démarrer
-- Décider du sort de l'ancienne partition swap
+- `apt full-upgrade` avec une meilleure connexion : les hooks généreront et signeront la nouvelle UKI
+- Décider du sort de l'ancienne partition swap de Debian
