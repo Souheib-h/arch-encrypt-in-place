@@ -143,6 +143,10 @@ Ces réglages sont faits par un script unique, lancé sur Debian, qui commence p
 
 ![Menu F12 : Arch zen, Arch lts, Debian](img/06-menu-demarrage.jpg)
 
+Au démarrage, les lignes de systemd défilent, et l'invite du PIN reste lisible :
+
+![Invite du PIN au démarrage de Debian](img/06-invite-pin-debian.jpg)
+
 ## Reste à faire
 
 - `apt full-upgrade` avec une meilleure connexion : les hooks généreront et signeront la nouvelle UKI
