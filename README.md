@@ -25,7 +25,7 @@ Pas chiffré, volontairement : le dépôt Borg (Borg chiffre déjà), la partiti
 | [3. Chiffrer les autres partitions](docs/03-secondary-disks.md) | ✅ Terminé |
 | [4. Secure Boot](docs/04-secure-boot.md) | ✅ Terminé |
 | [5. TPM + PIN](docs/05-tpm.md) | ✅ Terminé |
-| 6. Chiffrer Debian (TPM + PIN) | ⬜ Pas encore fait |
+| [6. Chiffrer Debian (TPM + PIN)](docs/06-debian.md) | 🔄 En cours |
 | [En cas de problème](docs/recovery.md) | ✅ Testé |
 
 ## Ce que ça protège, et ce que ça ne protège pas
@@ -45,3 +45,7 @@ Aucune passphrase, aucun keyfile, aucune clé de récupération, aucune sauvegar
 - [Arch Wiki : Secure Boot](https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot)
 - [Arch Wiki : Trusted Platform Module](https://wiki.archlinux.org/title/Trusted_Platform_Module)
 - [systemd-cryptenroll(1)](https://www.freedesktop.org/software/systemd/man/latest/systemd-cryptenroll.html)
+
+## Licence
+
+Documentation sous licence [CC BY 4.0](LICENSE) : réutilisation libre, en citant la source.
