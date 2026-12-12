@@ -5,3 +5,4 @@ raw/
 *.img
 *header*
 *recovery*
+!docs/recovery.md
