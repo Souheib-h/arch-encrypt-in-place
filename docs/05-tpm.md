@@ -1,9 +1,90 @@
 # 5. TPM + PIN
 
-⬜ Pas encore fait.
+✅ Terminé.
 
-Le TPM garde la clé de la racine et ne la libère que si la chaîne de démarrage n'a pas été modifiée (PCR 7, l'état de Secure Boot). Le PIN est indispensable : sans lui, la machine se déverrouillerait toute seule pour n'importe qui.
+Au démarrage, je tape un PIN. Le TPM libère la clé de la racine, mais seulement si le Secure Boot est dans l'état attendu. Les autres partitions s'ouvrent ensuite avec leurs keyfiles, et SDDM m'ouvre directement la session.
 
-Mon TPM est une puce Infineon séparée du processeur. Le PIN compte encore plus dans ce cas : sans lui, la clé circulerait sur un bus qu'on peut écouter physiquement.
+## Pourquoi un PIN, et pourquoi le PCR 7
 
-J'utiliserai `systemd-cryptenroll`.
+Mon TPM est une puce séparée (Infineon), reliée au processeur par un bus. En mode TPM seul, la clé circule en clair sur ce bus au démarrage, et quelqu'un qui a la machine en main peut l'intercepter. Avec un PIN, le TPM ne libère rien sans lui, et il bloque les essais répétés.
+
+Le **PCR 7** enregistre l'état du Secure Boot et les clés qui ont servi à vérifier le démarrage. Si quelqu'un désactive le Secure Boot ou change les clés, le TPM refuse de libérer la clé.
+
+## Prérequis
+
+```bash
+systemd-analyze has-tpm2
+sudo systemd-cryptenroll --tpm2-device=list
+sudo pacman -S --needed tpm2-tss
+```
+
+`tpm2-tss` est nécessaire pour que l'initramfs puisse parler au TPM.
+
+## La clé de récupération
+
+Avant le TPM, une clé de récupération, en plus de ma passphrase longue :
+
+```bash
+sudo systemd-cryptenroll --recovery-key $ROOT
+sudo cryptsetup open --test-passphrase --key-slot 2 $ROOT
+```
+
+Elle est rangée dans mon gestionnaire de mots de passe, jamais en photo. Pour la même raison, j'ai fermé le log `script` avant de la générer : elle y aurait été enregistrée en clair.
+
+## Enrôler le TPM avec un PIN
+
+```bash
+sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 --tpm2-with-pin=yes $ROOT
+```
+
+Puis j'indique à l'initramfs d'utiliser le TPM, dans `/etc/kernel/cmdline` :
+
+```
+rd.luks.options=discard,tpm2-device=auto
+```
+
+```bash
+sudo mkinitcpio -P
+```
+
+Le hook `sbctl` re-signe les UKI tout seul après la régénération.
+
+Au démarrage, l'invite demande maintenant le PIN :
+
+![Invite du PIN au démarrage](img/05-invite-pin.jpg)
+
+## Le ménage
+
+Une fois le PIN validé au démarrage, je supprime la passphrase temporaire :
+
+```bash
+sudo cryptsetup luksRemoveKey $ROOT
+```
+
+| Slot | Rôle |
+|---|---|
+| 1 | Passphrase longue, en secours |
+| 2 | Clé de récupération, en secours |
+| 3 | TPM + PIN, au quotidien |
+
+## Autologin
+
+Le PIN protège déjà la machine éteinte. Un deuxième mot de passe à l'ouverture de session n'apporte pas grand-chose de plus, donc SDDM ouvre directement la session :
+
+```bash
+printf '[Autologin]\nUser=darkvador\nSession=niri.desktop\nRelogin=false\n' | sudo tee /etc/sddm.conf.d/zz-autologin.conf
+```
+
+**Ce qui a mal tourné :** la première fois, le fichier s'appelait `autologin.conf`, et rien ne se passait. SDDM lit `/etc/sddm.conf.d/` dans l'ordre alphabétique, et le dernier fichier lu l'emporte. Un reste de mon ancienne configuration HyDE, `the_hyde_project.conf`, passait après le mien avec un `User=` vide. Je l'ai supprimé, et j'ai préfixé mon fichier par `zz-` pour qu'il soit toujours lu en dernier.
+
+En contrepartie, le verrouillage de l'écran devient la seule protection quand la machine est allumée : il doit se déclencher à la fermeture du capot et après quelques minutes d'inactivité.
+
+[Vidéo du démarrage : PIN, puis bureau](img/05-demarrage-pin-bureau.mp4)
+
+## Quand le TPM refuse
+
+Une mise à jour du BIOS ou de la liste de révocation Secure Boot change le PCR 7. Le TPM refuse alors de libérer la clé, et je démarre avec la passphrase longue. Ensuite, je réenrôle le TPM :
+
+```bash
+sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7 --tpm2-with-pin=yes $ROOT
+```
