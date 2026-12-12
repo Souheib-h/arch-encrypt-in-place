@@ -35,6 +35,18 @@ Avec `-s`, sbctl enregistre les fichiers dans sa base (`sbctl list-files`), et s
 
 Pour Ext-access, il y a deux limites. Si Limine est mis à jour depuis la clé, sa signature saute, et il faut la refaire depuis My-ship. Et Limine ne vérifie pas le noyau qu'il charge : la clé démarre, mais sa chaîne de confiance est moins stricte que celle de My-ship.
 
+## Qui fait confiance à qui
+
+```mermaid
+flowchart TD
+    PK["PK : ma clé maître"] -- "autorise les changements de" --> KEK["KEK : ma clé + Microsoft"]
+    KEK -- "autorise les changements de" --> DB["db : ma clé + certificats Microsoft"]
+    DB -- "le firmware démarre" --> U["Mes UKI Arch et Debian,<br/>Limine d'Ext-access"]
+    DB -- "le firmware démarre" --> M["Firmwares de composants,<br/>tout ce que Microsoft a signé"]
+```
+
+La **db** est la liste que le firmware consulte avant de lancer quoi que ce soit. La **KEK** et la **PK** servent seulement à protéger cette liste : sans la clé du dessus, impossible d'y ajouter une clé pirate.
+
 ## Enrôler les clés
 
 Dans le BIOS, Security → Secure Boot → **Reset to Setup Mode**. Le firmware efface sa clé maître et accepte de nouvelles clés.
@@ -78,7 +90,7 @@ sudo sbctl status
 
 ![Secure Boot actif dans Arch](img/04-secure-boot-actif.png)
 
-## Les tests
+## Est-ce que tout démarre encore ?
 
 Debian démarre toujours, via son shim :
 

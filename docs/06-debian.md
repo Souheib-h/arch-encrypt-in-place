@@ -2,6 +2,8 @@
 
 Debian est mon hôte KVM sans écran, en dual boot sur le même SSD qu'Arch. Il monte aussi les partitions des VMs et des ISO. Tant que sa racine restait en clair, il ne pouvait pas avoir de keyfiles pour ces partitions : ils auraient été lisibles par n'importe qui. Il fallait donc le chiffrer à son tour.
 
+Le prix à payer : avec un PIN, chaque redémarrage de ce serveur sans écran demande d'être devant la machine.
+
 ## GRUB ou UKI
 
 | | GRUB avec un `/boot` séparé en clair | UKI signée, comme Arch |
@@ -99,8 +101,6 @@ sudo cryptsetup close debtest
 ```
 
 Sur le papier, tout était bon. Au premier démarrage, non : voir plus bas.
-
-Rappel : Debian est un serveur sans écran. Avec un PIN, chaque redémarrage demande d'être devant la machine.
 
 ## Ce qui a mal tourné pendant la préparation
 

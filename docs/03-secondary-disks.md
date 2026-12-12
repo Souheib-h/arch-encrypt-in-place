@@ -12,12 +12,14 @@ Pas besoin de clé USB : ce ne sont pas des partitions système, on peut les dé
 
 ## La méthode pour une partition ext4
 
-    sudo umount <point de montage>
-    sudo e2fsck -f $PART
-    sudo resize2fs $PART <taille - 64 Mo>
-    sudo cryptsetup reencrypt --encrypt --type luks2 --reduce-device-size 32M $PART
-    sudo cryptsetup open $PART <nom>
-    sudo resize2fs /dev/mapper/<nom>
+```bash
+sudo umount <point de montage>
+sudo e2fsck -f $PART
+sudo resize2fs $PART <taille - 64 Mo>
+sudo cryptsetup reencrypt --encrypt --type luks2 --reduce-device-size 32M $PART
+sudo cryptsetup open $PART <nom>
+sudo resize2fs /dev/mapper/<nom>
+```
 
 Le système de fichiers est réduit de 64 Mo pour faire de la place à l'en-tête LUKS, puis agrandi à nouveau une fois chiffré.
 
@@ -43,7 +45,9 @@ Le NVMe des VMs écrit vite tant que son cache rapide tient, puis tombe très ba
 
 À la réouverture, j'ai tapé les commandes dans un autre terminal, où la variable `$VM` n'existait pas. Tout a échoué proprement, sauf une ligne ajoutée à `crypttab` avec un UUID vide. Supprimée avant de redémarrer.
 
-    vm-storage UUID=<UUID LUKS> none luks,discard
+```text
+vm-storage UUID=<UUID LUKS> none luks,discard
+```
 
 ![VMs rouvertes](img/03-vms-rouverte.png)
 
@@ -59,14 +63,18 @@ Rien de particulier à arrêter : fermer le lecteur vidéo et Dolphin, puis dém
 
 Ensuite, ouverture et remontage :
 
-    sudo cryptsetup open $TOUT tout
-    sudo e2fsck -f /dev/mapper/tout
-    sudo resize2fs /dev/mapper/tout
-    sudo mount /dev/mapper/tout ~/Videos
+```bash
+sudo cryptsetup open $TOUT tout
+sudo e2fsck -f /dev/mapper/tout
+sudo resize2fs /dev/mapper/tout
+sudo mount /dev/mapper/tout ~/Videos
+```
 
 Et une ligne dans `/etc/crypttab` pour l'ouvrir au démarrage :
 
-    tout UUID=<UUID LUKS> none luks,discard
+```text
+tout UUID=<UUID LUKS> none luks,discard
+```
 
 ![Tout rouverte après chiffrement](img/03-tout-rouverte.png)
 
@@ -107,7 +115,7 @@ sudo btrfs scrub start -B /mnt
 
 Comme pour les deux autres partitions, un keyfile sur la racine chiffrée et une ligne dans `/etc/crypttab`. Timeshift n'a rien eu à reconfigurer : il retrouve son disque grâce à l'UUID du btrfs, qui ne change pas avec un chiffrement sur place. `sudo timeshift --list` affiche `Status : OK` et les 8 snapshots.
 
-**Erreur faite :** j'ai collé deux fois le bloc du keyfile. Le deuxième `dd` a écrasé le premier keyfile, et un slot LUKS s'est retrouvé avec une clé qui n'existait plus. Il faut repérer le bon slot, puis supprimer l'autre :
+**Mon erreur :** j'ai collé deux fois le bloc du keyfile. Le deuxième `dd` a écrasé le premier keyfile, et un slot LUKS s'est retrouvé avec une clé qui n'existait plus. Il faut repérer le bon slot, puis supprimer l'autre :
 
 ```bash
 for s in 0 1 2; do sudo cryptsetup open --test-passphrase --key-file /etc/cryptsetup-keys.d/system-backup.key --key-slot $s $SB 2>/dev/null && echo "slot $s = keyfile actuel"; done
@@ -124,7 +132,7 @@ Durée : 26 minutes pour 99 GiB, à 65 MiB/s.
 
 ![Chiffrement de la partition des ISO terminé](img/03-iso-chiffree.png)
 
-**Erreur faite :** j'ai collé `script` et les commandes de préparation dans le même bloc. `script` ouvre un nouveau shell, qui a avalé les lignes suivantes. Le chiffrement a donc démarré sur une partition encore montée, et `cryptsetup` a refusé : `Failed to open ... in exclusive mode`. Rien n'a été écrit. Ces lignes avalées ont fini par tourner plus tard, au moment du `exit`, dans l'ancien shell. La leçon : lancer `script` seul, puis coller la suite.
+**Mon erreur :** j'ai collé `script` et les commandes de préparation dans le même bloc. `script` ouvre un nouveau shell, qui a avalé les lignes suivantes. Le chiffrement a donc démarré sur une partition encore montée, et `cryptsetup` a refusé : `Failed to open ... in exclusive mode`. Rien n'a été écrit. Ces lignes avalées ont fini par tourner plus tard, au moment du `exit`, dans l'ancien shell. La leçon : lancer `script` seul, puis coller la suite.
 
 ## Ouverture automatique au démarrage
 

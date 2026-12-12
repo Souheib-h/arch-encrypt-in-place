@@ -24,11 +24,13 @@ Le disque avait deux partitions : une vieille copie de mes vidéos et une partit
 
 Dans l'espace libéré : une partition LUKS2 avec un btrfs compressé dedans. Une sauvegarde de mes données en clair aurait recréé exactement le problème que je voulais régler.
 
-    sudo sgdisk -n 2:0:0 -t 2:8309 -c 2:backup /dev/sdX
-    sudo cryptsetup luksFormat --type luks2 --label backup-luks /dev/sdX2
-    sudo cryptsetup open /dev/sdX2 backup-luks
-    sudo mkfs.btrfs -L backup /dev/mapper/backup-luks
-    sudo mount -o compress=zstd,noatime /dev/mapper/backup-luks /mnt/backup
+```bash
+sudo sgdisk -n 2:0:0 -t 2:8309 -c 2:backup /dev/sdX
+sudo cryptsetup luksFormat --type luks2 --label backup-luks /dev/sdX2
+sudo cryptsetup open /dev/sdX2 backup-luks
+sudo mkfs.btrfs -L backup /dev/mapper/backup-luks
+sudo mount -o compress=zstd,noatime /dev/mapper/backup-luks /mnt/backup
+```
 
 `sgdisk -n 2:0:0` prend tout l'espace libre après la première partition, sans calcul. Pas de risque de déborder sur la partition voisine.
 
@@ -50,7 +52,9 @@ Dans l'espace libéré : une partition LUKS2 avec un btrfs compressé dedans. Un
 
 **VMs, ISOs, vidéos.** Copiées avec rsync, puis vérifiées :
 
-    sudo rsync -aHAX --dry-run --itemize-changes <source>/ <destination>/
+```bash
+sudo rsync -aHAX --dry-run --itemize-changes <source>/ <destination>/
+```
 
 Aucune ligne de fichier : la copie est complète.
 
@@ -58,7 +62,9 @@ Aucune ligne de fichier : la copie est complète.
 
 **J'ai rempli ma racine à 100 %.** Le bureau avait déjà ouvert le HDD sous un autre nom. Mon `mount` a échoué sans que je le voie, `/mnt/backup` est resté un simple dossier sur la racine, et rsync y a copié mes ISOs jusqu'à saturation. Depuis, chaque copie commence par une vérification :
 
-    mountpoint -q /mnt/backup && sudo rsync ...
+```bash
+mountpoint -q /mnt/backup && sudo rsync ...
+```
 
 **Timeshift annonçait « disque plein » avec 8,8 Go libres**, pour un snapshot de 33 Mo. Sa partition btrfs était pleine de liens durs, et ce sont sans doute les métadonnées qui manquaient. Supprimer de vieux snapshots a suffi.
 

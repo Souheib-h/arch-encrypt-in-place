@@ -8,6 +8,28 @@ Mon TPM est une puce séparée (Infineon), reliée au processeur par un bus. San
 
 Le **PCR 7** enregistre l'état du Secure Boot et les clés qui ont servi à vérifier le démarrage. Si quelqu'un désactive le Secure Boot ou change les clés, le TPM refuse de libérer la clé.
 
+## Ce qui se passe au démarrage
+
+```mermaid
+sequenceDiagram
+    participant F as Firmware
+    participant I as Initramfs (dans l'UKI)
+    participant T as TPM
+    participant M as Moi
+    F->>T: enregistre l'état du Secure Boot dans le PCR 7
+    F->>I: lance l'UKI, après avoir vérifié sa signature
+    I->>M: demande le PIN
+    M->>I: PIN
+    I->>T: PIN, et demande la clé de la racine
+    alt PCR 7 attendu et PIN correct
+        T->>I: clé de la racine
+        I->>I: ouvre la racine, le système ouvre ensuite le reste avec les keyfiles
+    else PCR 7 différent ou PIN faux
+        T-->>I: refus, un PIN faux compte comme un essai raté
+        I->>M: demande la passphrase longue
+    end
+```
+
 ## Prérequis
 
 ```bash

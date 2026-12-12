@@ -8,17 +8,23 @@ La racine est la partie délicate : on ne peut pas chiffrer un système qui tour
 
 **L'initramfs devait passer à systemd.** Mes hooks utilisaient l'ancien initramfs (busybox). Le déverrouillage par TPM a besoin de celui de systemd :
 
-    HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole block sd-encrypt filesystems fsck)
+```bash
+HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole block sd-encrypt filesystems fsck)
+```
 
 C'était le changement le plus risqué, alors je l'ai testé **seul**, avant tout chiffrement : d'abord le noyau zen (lts gardé intact en secours), puis lts. Les deux ont démarré. Si le boot casse pendant le chiffrement, ce ne sera pas à cause des hooks.
 
 **Arch utilisait le swap de Debian, en clair.** Il n'était même pas dans mon fstab : systemd l'activait tout seul parce que la partition a le type GPT « swap ». Une option sur la ligne de démarrage l'en empêche :
 
-    systemd.gpt_auto=0
+```text
+systemd.gpt_auto=0
+```
 
 **LUKS a besoin de place pour son en-tête.** Btrfs se réduit à chaud :
 
-    sudo btrfs filesystem resize -64M /
+```bash
+sudo btrfs filesystem resize -64M /
+```
 
 ## Le chiffrement
 
@@ -37,7 +43,7 @@ Durée : 62 minutes pour 150 GiB, soit 41 MiB/s. C'est plus lent que pour la par
 
 ![Chiffrement de la racine terminé](img/02-racine-chiffree.png)
 
-**Erreur faite :** à l'invite, j'ai tapé la passphrase commune des partitions secondaires au lieu de celle de la racine. Pas grave, on la remplace sans rien rechiffrer :
+**Mon erreur :** à l'invite, j'ai tapé la passphrase commune des partitions secondaires au lieu de celle de la racine. Pas grave, on la remplace sans rien rechiffrer :
 
 ```bash
 sudo cryptsetup luksAddKey $ROOT        # ajoute la bonne passphrase
