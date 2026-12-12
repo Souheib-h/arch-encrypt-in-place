@@ -74,10 +74,6 @@ Dans le BIOS : Secure Boot sur **On**, et un **mot de passe superviseur**. Sans 
 
 ![Le BIOS demande le mot de passe superviseur](img/04-bios-mot-de-passe.jpg)
 
-À l'entrée dans le BIOS, le mot de passe superviseur est maintenant demandé :
-
-![Le BIOS demande le mot de passe superviseur](img/04-bios-mot-de-passe.jpg)
-
 ```bash
 sudo sbctl status
 ```
