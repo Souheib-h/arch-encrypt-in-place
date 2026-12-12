@@ -79,7 +79,7 @@ printf '[Autologin]\nUser=darkvador\nSession=niri.desktop\nRelogin=false\n' | su
 
 En contrepartie, le verrouillage de l'écran devient la seule protection quand la machine est allumée : il doit se déclencher à la fermeture du capot et après quelques minutes d'inactivité.
 
-[Vidéo du démarrage : PIN, puis bureau](img/05-demarrage-pin-bureau.mp4)
+![Démarrage : PIN, puis bureau directement](img/05-demarrage-pin-bureau.gif)
 
 ## Quand le TPM refuse
 
