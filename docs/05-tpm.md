@@ -88,3 +88,22 @@ Une mise à jour du BIOS ou de la liste de révocation Secure Boot change le PCR
 ```bash
 sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7 --tpm2-with-pin=yes $ROOT
 ```
+
+## Verrouiller à la fermeture du capot
+
+Avec l'autologin, le verrouillage de l'écran ne se déclenchait pas à la fermeture du capot. J'ai ajouté un événement dans la configuration de niri :
+
+```kdl
+switch-events {
+    lid-close { spawn "dms" "ipc" "call" "lock" "lock"; }
+}
+```
+
+Dans les logs, la session se verrouille 0,1 seconde après la fermeture du capot :
+
+```
+laptop lid closed
+locking session
+```
+
+Dans les réglages de DMS, j'ai aussi activé « Lock before suspend » et un verrouillage après quelques minutes d'inactivité.
