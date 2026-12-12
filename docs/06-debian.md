@@ -29,7 +29,7 @@ apt install --no-install-recommends dracut systemd-ukify systemd-cryptsetup cryp
 printf 'layout=uki\ninitrd_generator=dracut\nuki_generator=ukify\n' > /etc/kernel/install.conf
 ```
 
-`initramfs-tools`, l'outil par défaut de Debian, ne sait pas utiliser le TPM : dracut le remplace. `systemd-boot-efi` fournit seulement le stub dont ukify a besoin pour fabriquer l'UKI. J'ai aussi désactivé le swap de Debian, qui était en clair.
+`initramfs-tools`, l'outil par défaut de Debian, ne sait pas utiliser le TPM : dracut le remplace. `systemd-boot-efi` fournit seulement le stub dont ukify a besoin pour fabriquer l'UKI. J'ai aussi désactivé le swap de Debian, qui était en clair, puis supprimé sa partition.
 
 ## Le chiffrement
 
@@ -143,4 +143,3 @@ Au démarrage, les lignes de systemd défilent, et l'invite du PIN reste lisible
 
 - `apt full-upgrade` avec une meilleure connexion : les hooks généreront et signeront la nouvelle UKI
 - Refaire la sauvegarde de l'en-tête LUKS de Debian : celle du HDD date du premier enrôlement, pas des slots définitifs (0, 1, 4)
-- Décider du sort de l'ancienne partition swap de Debian

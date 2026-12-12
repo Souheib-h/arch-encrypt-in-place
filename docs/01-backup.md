@@ -69,3 +69,5 @@ mountpoint -q /mnt/backup && sudo rsync ...
 **Timeshift annonçait « disque plein » avec 8,8 Go libres**, pour un snapshot de 33 Mo. Sa partition btrfs était pleine de liens durs, et ce sont sans doute les métadonnées qui manquaient. Supprimer de vieux snapshots a suffi.
 
 **Les noms de disques changent.** Mes deux NVMe échangent `nvme0` et `nvme1` d'un démarrage à l'autre, et le HDD passe de `sda` à `sdb` selon ce qui est branché. Avant une commande destructive, je désigne toujours une partition par son PARTUUID ou son label.
+
+**Le hub USB a décroché pendant un scrub.** Après 20 minutes de lecture intense, l'adaptateur USB du HDD a redémarré. SMART était propre (aucun secteur réalloué ni en attente), mais le scrub a relevé 256 erreurs de lecture : 255 corrigées grâce aux métadonnées en double, et une irrécupérable, dans une image de VM. J'ai réécrit la zone abîmée depuis l'original, synchronisé le fichier avec `rsync --inplace`, puis tout relu. Depuis, le HDD se branche directement sur le portable, sans hub.
