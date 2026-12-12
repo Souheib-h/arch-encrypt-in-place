@@ -26,7 +26,7 @@ Pas chiffré, volontairement : le dépôt Borg (Borg chiffre déjà), la partiti
 | [4. Secure Boot](docs/04-secure-boot.md) | ✅ Terminé |
 | [5. TPM + PIN](docs/05-tpm.md) | ✅ Terminé |
 | 6. Chiffrer Debian (TPM + PIN) | ⬜ Pas encore fait |
-| [En cas de problème](docs/recovery.md) | ⬜ Pas encore testé |
+| [En cas de problème](docs/recovery.md) | ✅ Testé |
 
 ## Ce que ça protège, et ce que ça ne protège pas
 
