@@ -1,14 +1,14 @@
 # En cas de problème
 
-✅ Secours testés le 12 décembre 2026 : chaque passphrase a été vérifiée sur son propre slot.
+Secours testés le 12 décembre 2026 : chaque passphrase a été vérifiée sur son propre slot.
 
 ## Où sont les secours
 
 | Secours | Où |
 |---|---|
-| Passphrase longue de la racine, clé de récupération, passphrase commune, passphrase d'Ext-access, passphrase du HDD | Gestionnaire de mots de passe |
+| Passphrase longue de la racine, clé de récupération, passphrase commune, passphrase et clé de récupération de Debian, passphrase d'Ext-access, passphrase du HDD | Gestionnaire de mots de passe |
 | Mot de passe superviseur du BIOS | Gestionnaire de mots de passe |
-| En-têtes LUKS de My-ship et d'Ext-access, sauvegarde de l'ESP | HDD chiffré, `luks-headers/` |
+| En-têtes LUKS de My-ship (Arch, Debian, partitions secondaires) et d'Ext-access, sauvegarde de l'ESP | HDD chiffré, `luks-headers/` |
 | En-tête LUKS du HDD, sauvegarde de l'ESP | Partition ISO (deuxième SSD), `.luks-headers/` |
 
 Règle : l'en-tête d'un disque n'est jamais rangé sur ce même disque.
@@ -17,7 +17,7 @@ Règle : l'en-tête d'un disque n'est jamais rangé sur ce même disque.
 
 Après une mise à jour du BIOS ou de la liste de révocation Secure Boot, le PCR 7 change et le TPM refuse de libérer la clé. Ce n'est pas une panne.
 
-1. À l'invite, laisser échouer le PIN : systemd propose ensuite une passphrase.
+1. À l'invite, taper le PIN normalement. S'il est refusé, systemd finit par proposer la passphrase. Ne jamais valider un PIN vide : le TPM le compte comme un essai raté.
 2. Taper la passphrase longue, ou la clé de récupération.
 3. Une fois dans le système, réenrôler le TPM :
 
@@ -26,6 +26,8 @@ sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7 --tpm
 ```
 
 Attention : le TPM bloque après plusieurs PIN faux d'affilée. Ne pas insister, passer directement à la passphrase.
+
+Pour Debian, c'est la même commande, mais lancée **depuis Debian** : un jeton enrôlé avec le systemd d'Arch (262) n'a pas fonctionné avec celui de Debian (257). Voir [l'étape 6](06-debian.md).
 
 ## Une partition secondaire ne s'ouvre pas
 

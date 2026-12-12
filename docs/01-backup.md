@@ -1,7 +1,5 @@
 # 1. Tout sauvegarder
 
-✅ Terminé.
-
 Chiffrer sur place, c'est réécrire chaque bloc d'une partition. Une coupure au mauvais moment et les données sont perdues. Avant de commencer, je voulais que chaque donnée importante existe à au moins deux endroits, dont un sur un disque externe.
 
 ## Le disque externe

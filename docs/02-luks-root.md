@@ -1,12 +1,8 @@
 # 2. Chiffrer la racine
 
-✅ Terminé.
-
-La racine est la partie délicate : on ne peut pas chiffrer un système qui tourne dessus. Il faut démarrer sur autre chose. Je vais utiliser ma clé USB d'administration (un Arch installé sur une clé Ventoy), plus pratique qu'une ISO : navigateur, tmux, mes alias.
+La racine est la partie délicate : on ne peut pas chiffrer un système qui tourne dessus. Il faut démarrer sur autre chose. J'ai utilisé ma clé USB d'administration (un Arch installé sur une clé Ventoy), plus pratique qu'une ISO : navigateur, tmux, mes alias.
 
 ## Préparation
-
-✅ Terminé.
 
 **Mes UKI étaient déjà en place.** Le firmware lançait directement `arch-linux-zen.efi` et `arch-linux-lts.efi`. Rien à changer côté EFI : il suffit de les régénérer avec la nouvelle ligne de démarrage.
 
@@ -73,7 +69,7 @@ Les hooks systemd (`sd-encrypt`) étaient déjà en place depuis la préparation
 
 ## Premier démarrage
 
-La passphrase longue est pénible à taper à chaque démarrage. J'ai donc ajouté une passphrase temporaire, plus courte, dans un deuxième slot. Elle sera supprimée quand le TPM avec PIN sera en place. La longue reste dans son slot, pour les secours.
+La passphrase longue est pénible à taper à chaque démarrage. J'ai donc ajouté une passphrase temporaire, plus courte, dans un deuxième slot. Elle a été supprimée une fois le TPM + PIN en place (étape 5). La longue reste dans son slot, pour les secours.
 
 Au démarrage, une seule invite, celle de la racine :
 

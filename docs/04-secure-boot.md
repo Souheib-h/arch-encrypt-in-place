@@ -1,7 +1,5 @@
 # 4. Secure Boot
 
-✅ Terminé.
-
 Le Secure Boot fait vérifier par le firmware la signature de tout ce qu'il démarre. J'utilise mes propres clés, générées avec `sbctl`, et je garde celles de Microsoft à côté : sans elles, le shim de Debian et certains firmwares de composants seraient refusés.
 
 ## Ce qui démarre depuis l'ESP
@@ -33,7 +31,7 @@ sudo sbctl sign -s /boot/EFI/Linux/arch-linux-lts.efi
 sudo sbctl sign /mnt/extesp/EFI/BOOT/BOOTX64.EFI
 ```
 
-Avec `-s`, sbctl garde les fichiers en mémoire, et son hook mkinitcpio les re-signe à chaque mise à jour du noyau. Les clés restent dans `/var/lib/sbctl/keys`, sur la racine chiffrée.
+Avec `-s`, sbctl enregistre les fichiers dans sa base (`sbctl list-files`), et son hook mkinitcpio les re-signe à chaque mise à jour du noyau. Les clés restent dans `/var/lib/sbctl/keys`, sur la racine chiffrée.
 
 Pour Ext-access, il y a deux limites. Si Limine est mis à jour depuis la clé, sa signature saute, et il faut la refaire depuis My-ship. Et Limine ne vérifie pas le noyau qu'il charge : la clé démarre, mais sa chaîne de confiance est moins stricte que celle de My-ship.
 
@@ -89,3 +87,5 @@ Debian démarre toujours, via son shim :
 La clé Ext-access aussi :
 
 ![Ext-access démarre sous Secure Boot](img/04-ext-access-secure-boot.jpg)
+
+Depuis l'étape 6, Debian ne passe plus par son shim : il démarre une UKI signée avec ma clé, comme Arch.

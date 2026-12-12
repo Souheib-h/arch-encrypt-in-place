@@ -11,22 +11,22 @@ Au démarrage, je tape un PIN court. Le TPM libère la clé de la racine, et les
 | Partie | Chiffrement | Au quotidien | En secours |
 |---|---|---|---|
 | Racine (btrfs) | LUKS2 | TPM2 + PIN | Passphrase + clé de récupération |
+| Racine Debian (ext4) | LUKS2 | TPM2 + PIN | Passphrase + clé de récupération |
 | VMs, vidéos, Timeshift, ISO | LUKS2 | Keyfile sur la racine | Passphrase commune |
 | Démarrage | UKI signée, Secure Boot | Automatique | Clé USB d'administration |
 
-Pas chiffré, volontairement : le dépôt Borg (Borg chiffre déjà), la partition EFI (le firmware doit la lire, Secure Boot la protégera par signature) et une partition du HDD réservée à des fichiers sans rien de personnel (cours, installeurs).
+Pas chiffré, volontairement : le dépôt Borg (Borg chiffre déjà), la partition EFI (le firmware doit la lire, Secure Boot vérifie la signature de ce qui s'y trouve) et une partition du HDD réservée à des fichiers sans rien de personnel (cours, installeurs).
 
-## Avancement
+## Les étapes
 
-| Étape | État |
-|---|---|
-| [1. Tout sauvegarder](docs/01-backup.md) | ✅ Terminé |
-| [2. Chiffrer la racine](docs/02-luks-root.md) | ✅ Terminé |
-| [3. Chiffrer les autres partitions](docs/03-secondary-disks.md) | ✅ Terminé |
-| [4. Secure Boot](docs/04-secure-boot.md) | ✅ Terminé |
-| [5. TPM + PIN](docs/05-tpm.md) | ✅ Terminé |
-| [6. Chiffrer Debian (TPM + PIN)](docs/06-debian.md) | ✅ Terminé |
-| [En cas de problème](docs/recovery.md) | ✅ Testé |
+1. [Tout sauvegarder](docs/01-backup.md)
+2. [Chiffrer la racine](docs/02-luks-root.md)
+3. [Chiffrer les autres partitions](docs/03-secondary-disks.md)
+4. [Secure Boot](docs/04-secure-boot.md)
+5. [TPM + PIN](docs/05-tpm.md)
+6. [Chiffrer Debian](docs/06-debian.md)
+
+Et si quelque chose casse : [En cas de problème](docs/recovery.md).
 
 ## Ce que ça protège, et ce que ça ne protège pas
 
@@ -37,6 +37,18 @@ Pas chiffré, volontairement : le dépôt Borg (Borg chiffre déjà), la partiti
 ## Ce que ce dépôt ne contient pas
 
 Aucune passphrase, aucun keyfile, aucune clé de récupération, aucune sauvegarde d'en-tête LUKS, aucune clé privée Secure Boot. Les UUID et numéros de série sont remplacés quand ils n'apportent rien.
+
+## Matériel et versions
+
+| | |
+|---|---|
+| Machine | ThinkPad E14 Gen 5, deux NVMe, TPM 2.0 Infineon séparé |
+| Arch | Noyaux zen et lts, mkinitcpio, sbctl, systemd 262 |
+| Debian | Debian 13, dracut, ukify, systemd 257 |
+
+## Avertissement
+
+Ce dépôt raconte ce que j'ai fait sur ma machine. Ce n'est pas un tutoriel. Chiffrer sur place réécrit chaque bloc d'une partition : sans sauvegarde vérifiée, une coupure ou une erreur de partition détruit les données. Adaptez les commandes à votre matériel, et lisez la doc officielle avant de les lancer.
 
 ## Références
 

@@ -1,12 +1,10 @@
 # 5. TPM + PIN
 
-✅ Terminé.
-
 Au démarrage, je tape un PIN. Le TPM libère la clé de la racine, mais seulement si le Secure Boot est dans l'état attendu. Les autres partitions s'ouvrent ensuite avec leurs keyfiles, et SDDM m'ouvre directement la session.
 
 ## Pourquoi un PIN, et pourquoi le PCR 7
 
-Mon TPM est une puce séparée (Infineon), reliée au processeur par un bus. En mode TPM seul, la clé circule en clair sur ce bus au démarrage, et quelqu'un qui a la machine en main peut l'intercepter. Avec un PIN, le TPM ne libère rien sans lui, et il bloque les essais répétés.
+Mon TPM est une puce séparée (Infineon), reliée au processeur par un bus. Sans PIN, il y a deux problèmes. Le TPM libère la clé à quiconque allume la machine : avec mon autologin, un voleur arriverait directement sur mon bureau. Et la clé passe sur ce bus, où des attaques par écoute ont déjà été démontrées sur des machines en TPM seul. Avec un PIN, le TPM ne libère rien sans lui, et il bloque les essais répétés.
 
 Le **PCR 7** enregistre l'état du Secure Boot et les clés qui ont servi à vérifier le démarrage. Si quelqu'un désactive le Secure Boot ou change les clés, le TPM refuse de libérer la clé.
 
@@ -39,7 +37,7 @@ sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 --tpm2-with-pin=yes $R
 
 Puis j'indique à l'initramfs d'utiliser le TPM, dans `/etc/kernel/cmdline` :
 
-```
+```text
 rd.luks.options=discard,tpm2-device=auto
 ```
 
@@ -101,7 +99,7 @@ switch-events {
 
 Dans les logs, la session se verrouille 0,1 seconde après la fermeture du capot :
 
-```
+```text
 laptop lid closed
 locking session
 ```

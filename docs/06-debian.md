@@ -1,7 +1,5 @@
 # 6. Chiffrer Debian
 
-✅ Terminé.
-
 Debian est mon hôte KVM sans écran, en dual boot sur le même SSD qu'Arch. Il monte aussi les partitions des VMs et des ISO. Tant que sa racine restait en clair, il ne pouvait pas avoir de keyfiles pour ces partitions : ils auraient été lisibles par n'importe qui. Il fallait donc le chiffrer à son tour.
 
 ## GRUB ou UKI
@@ -52,7 +50,7 @@ Toujours en chroot depuis Arch, une fois la racine chiffrée ouverte et montée 
 | Fichier | Rôle |
 |---|---|
 | `/etc/kernel/secureboot/db.key` et `db.pem` | Ma clé de signature, copiée depuis Arch, en `600` |
-| `/etc/kernel/cmdline` | `rd.luks.name=<UUID>=root rd.luks.options=discard,tpm2-device=auto root=/dev/mapper/root rw systemd.gpt_auto=0` |
+| `/etc/kernel/cmdline` | `rd.luks.name=<UUID>=root rd.luks.options=discard,tpm2-device=auto root=/dev/mapper/root rw systemd.gpt_auto=0 loglevel=3 rd.udev.log_level=3 i8042.reset=1` |
 | `/etc/dracut.conf.d/90-luks-tpm.conf` | Force les modules `systemd`, `crypt` et `tpm2-tss`, avec `hostonly_cmdline="no"` pour que dracut n'ajoute pas ses propres paramètres |
 | `/etc/kernel/uki.conf` | Dit à ukify de signer avec ma clé |
 | `/etc/kernel/postinst.d/zz-kernel-install` | Régénère et signe l'UKI à chaque mise à jour du noyau |
@@ -73,7 +71,7 @@ sudo lsinitcpio -l /tmp/initrd.img | grep -E 'systemd-cryptsetup|tpm2'
 Puis une entrée de démarrage, avec `--create-only` pour ne pas toucher à l'ordre : Arch reste le système par défaut, Debian se choisit avec F12.
 
 ```bash
-sudo efibootmgr --create-only --disk /dev/nvme0n1 --part 1 --label "Debian (UKI)" --loader '\EFI\Linux\<fichier>.efi'
+sudo efibootmgr --create-only --disk /dev/nvmeXn1 --part 1 --label "Debian (UKI)" --loader '\EFI\Linux\<fichier>.efi'
 ```
 
 ## Les VMs et les ISO
@@ -82,7 +80,7 @@ J'ai simplement copié les keyfiles d'Arch pour ces deux partitions : ce sont d�
 
 À ne jamais faire : démarrer Arch et Debian en même temps sur ces partitions, par exemple Debian dans une VM d'Arch. Deux systèmes qui montent le même ext4 en même temps le corrompent.
 
-## TPM + PIN, enrôlé depuis Arch
+## Premier essai : TPM + PIN enrôlé depuis Arch
 
 L'UKI de Debian est signée avec la même clé que celles d'Arch, et démarre par le même chemin. Le PCR 7 est donc identique pour les deux systèmes, et j'ai pu enrôler le TPM depuis Arch :
 
@@ -100,13 +98,7 @@ sudo /usr/lib/systemd/systemd-cryptsetup attach debtest $DEB - tpm2-device=auto
 sudo cryptsetup close debtest
 ```
 
-| Slot | Rôle |
-|---|---|
-| 0 | Passphrase Debian, en secours |
-| 1 | Clé de récupération, en secours |
-| 2 | TPM + PIN, au quotidien |
-
-L'en-tête LUKS a été sauvegardé sur le HDD **après** l'enrôlement, pour contenir les slots définitifs.
+Sur le papier, tout était bon. Au premier démarrage, non : voir plus bas.
 
 Rappel : Debian est un serveur sans écran. Avec un PIN, chaque redémarrage demande d'être devant la machine.
 
@@ -150,4 +142,5 @@ Au démarrage, les lignes de systemd défilent, et l'invite du PIN reste lisible
 ## Reste à faire
 
 - `apt full-upgrade` avec une meilleure connexion : les hooks généreront et signeront la nouvelle UKI
+- Refaire la sauvegarde de l'en-tête LUKS de Debian : celle du HDD date du premier enrôlement, pas des slots définitifs (0, 1, 4)
 - Décider du sort de l'ancienne partition swap de Debian

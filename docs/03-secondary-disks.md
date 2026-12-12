@@ -1,8 +1,6 @@
 # 3. Chiffrer les autres partitions
 
-✅ Terminé.
-
-Trois partitions contiennent des données personnelles : mes VMs, mes vidéos et les snapshots Timeshift.
+Quatre partitions restaient en clair : mes VMs, mes vidéos, les snapshots Timeshift et mes ISO.
 
 ## Recréer ou chiffrer sur place ?
 
@@ -29,8 +27,6 @@ Le fstab ne change pas : l'UUID du système de fichiers reste le même. Il suffi
 
 ### Les VMs
 
-✅ Terminé.
-
 Avant de démonter, il faut arrêter libvirt, sinon la partition reste occupée.
 
 J'ai oublié le `umount`. Pas de dégât : `e2fsck` et `resize2fs` refusent de toucher une partition montée.
@@ -55,8 +51,6 @@ Le NVMe des VMs écrit vite tant que son cache rapide tient, puis tombe très ba
 
 ### Les vidéos
 
-✅ Terminé.
-
 Rien de particulier à arrêter : fermer le lecteur vidéo et Dolphin, puis démonter. `e2fsck` a juste recréé `lost+found`, absent depuis longtemps.
 
 `Tout` est sur l'autre NVMe, donc je l'ai chiffrée pendant que les VMs tournaient encore : chaque disque travaille de son côté, sans ralentir l'autre.
@@ -79,8 +73,6 @@ Et une ligne dans `/etc/crypttab` pour l'ouvrir au démarrage :
 *La partition est maintenant `crypto_LUKS`, ouverte avec la passphrase commune, puis agrandie et remontée sur ~/Videos.*
 
 ### Timeshift
-
-✅ Terminé.
 
 La partition des snapshots Timeshift : btrfs, 114 GiB, partagée avec Debian. Elle n'est montée par Timeshift qu'au moment d'un snapshot, donc je l'ai chiffrée directement depuis My-ship, sans clé USB. J'ai seulement coupé `cronie` pendant l'opération, pour qu'aucun snapshot planifié ne la monte en plein chiffrement.
 
@@ -122,11 +114,9 @@ for s in 0 1 2; do sudo cryptsetup open --test-passphrase --key-file /etc/crypts
 sudo cryptsetup luksKillSlot $SB 1
 ```
 
-**Pour Debian :** il ne peut plus écrire ses snapshots sur cette partition tant qu'il n'est pas chiffré lui aussi. Ses anciens snapshots restent intacts et lisibles depuis Arch.
+**Pour Debian :** il n'écrit plus ses snapshots sur cette partition : il n'a pas son keyfile. Ses anciens snapshots restent intacts et lisibles depuis Arch.
 
 ### Les ISO
-
-✅ Terminé.
 
 Au départ, je voulais laisser cette partition en clair : elle ne contient que des ISO publiques. Mais la liste des images en dit long sur ce que je fais, et le chiffrement ne coûte presque rien. Même méthode que pour les vidéos, directement depuis My-ship.
 
@@ -153,16 +143,15 @@ cryptsetup luksAddKey <partition-vm-storage> /etc/cryptsetup-keys.d/vm-storage.k
 
 Dans `/etc/crypttab`, le champ clé reste à `none` : systemd va chercher tout seul `/etc/cryptsetup-keys.d/<nom>.key`.
 
-```
+```text
 tout        UUID=<UUID-LUKS-tout>        none luks,discard
 vm-storage  UUID=<UUID-LUKS-vm-storage>  none luks,discard
 ```
 
-Dans `/etc/fstab`, j'ai ajouté `nofail,x-systemd.device-timeout=10s` aux deux lignes : si une partition ne s'ouvre pas, le système démarre quand même.
+Dans `/etc/fstab`, j'ai ajouté `nofail,x-systemd.device-timeout=30s` à chaque ligne : si une partition ne s'ouvre pas, le système démarre quand même. J'avais d'abord mis 10 s, mais la partition des ISO a mis un jour 10,3 s à s'ouvrir.
 
-Résultat : une seule passphrase au démarrage, celle de la racine. Les deux autres partitions s'ouvrent seules. La passphrase commune reste dans leurs slots, en secours.
+Résultat : une seule passphrase au démarrage, celle de la racine. Les autres partitions s'ouvrent seules : Timeshift et les ISO ont suivi la même méthode. La passphrase commune reste dans leurs slots, en secours.
 
-## Ce qui reste à régler
+## Et Debian ?
 
-**Debian.** Arch et Debian partagent la partition Timeshift, et Debian monte aussi la partition des VMs. Sa racine est en clair : un keyfile y serait lisible par tous. Décision : Debian sera chiffré à son tour, avec TPM + PIN, et gardera ses snapshots Timeshift sur sa propre racine. En attendant, il démarre sans ses VMs (son fstab a `nofail`).
-
+Arch et Debian partagent la partition Timeshift, et Debian monte aussi les partitions des VMs et des ISO. Tant que sa racine était en clair, un keyfile y aurait été lisible par tous. Debian a donc été chiffré à son tour : voir [l'étape 6](06-debian.md). Il garde désormais ses snapshots Timeshift sur sa propre racine.
