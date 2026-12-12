@@ -50,7 +50,7 @@ flowchart TD
     L2["Passphrase Debian"] -.-> RD
     R2["Clé de récupération Debian"] -.-> RD
     RA -- "keyfiles : les quatre" --> S["Partitions secondaires<br/>VMs, vidéos, Timeshift, ISO"]
-    RD -- "keyfiles : VMs et ISO" --> S
+    RD -- "keyfiles : VMs, ISO, Timeshift" --> S
     C["Passphrase commune"] -.-> S
 ```
 

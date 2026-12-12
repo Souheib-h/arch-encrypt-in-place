@@ -122,7 +122,7 @@ for s in 0 1 2; do sudo cryptsetup open --test-passphrase --key-file /etc/crypts
 sudo cryptsetup luksKillSlot $SB 1
 ```
 
-**Pour Debian :** il n'écrit plus ses snapshots sur cette partition : il n'a pas son keyfile. Ses anciens snapshots restent intacts et lisibles depuis Arch.
+**Pour Debian :** une fois chiffré, il a reçu le même keyfile et a retrouvé ses snapshots. Ses anciens snapshots restent intacts et lisibles depuis Arch.
 
 ### Les ISO
 
@@ -162,4 +162,4 @@ Résultat : une seule passphrase au démarrage, celle de la racine. Les autres p
 
 ## Et Debian ?
 
-Arch et Debian partagent la partition Timeshift, et Debian monte aussi les partitions des VMs et des ISO. Tant que sa racine était en clair, un keyfile y aurait été lisible par tous. Debian a donc été chiffré à son tour : voir [l'étape 6](06-debian.md). Il garde désormais ses snapshots Timeshift sur sa propre racine.
+Arch et Debian partagent la partition Timeshift, et Debian monte aussi les partitions des VMs et des ISO. Tant que sa racine était en clair, un keyfile y aurait été lisible par tous. Debian a donc été chiffré à son tour : voir [l'étape 6](06-debian.md). Il a aussi le keyfile de la partition Timeshift : ses snapshots restent en dehors de sa racine.

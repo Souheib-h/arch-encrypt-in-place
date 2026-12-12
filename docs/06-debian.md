@@ -76,9 +76,9 @@ Puis une entrée de démarrage, avec `--create-only` pour ne pas toucher à l'or
 sudo efibootmgr --create-only --disk /dev/nvmeXn1 --part 1 --label "Debian (UKI)" --loader '\EFI\Linux\<fichier>.efi'
 ```
 
-## Les VMs et les ISO
+## Les VMs, les ISO et Timeshift
 
-J'ai simplement copié les keyfiles d'Arch pour ces deux partitions : ce sont déjà des clés valides, pas besoin de nouveaux slots. Une ligne chacune dans le crypttab de Debian, et `x-systemd.device-timeout=30s` dans son fstab.
+J'ai simplement copié les keyfiles d'Arch pour ces trois partitions : ce sont déjà des clés valides, pas besoin de nouveaux slots. Une ligne chacune dans le crypttab de Debian, et `x-systemd.device-timeout=30s` dans son fstab.
 
 À ne jamais faire : démarrer Arch et Debian en même temps sur ces partitions, par exemple Debian dans une VM d'Arch. Deux systèmes qui montent le même ext4 en même temps le corrompent.
 
