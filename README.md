@@ -23,7 +23,7 @@ Pas chiffré, volontairement : le dépôt Borg (Borg chiffre déjà) et la parti
 | [1. Tout sauvegarder](docs/01-backup.md) | ✅ Terminé |
 | [2. Chiffrer la racine](docs/02-luks-root.md) | ✅ Terminé |
 | [3. Chiffrer les autres partitions](docs/03-secondary-disks.md) | ✅ Terminé |
-| [4. Secure Boot](docs/04-secure-boot.md) | ⬜ Pas encore fait |
+| [4. Secure Boot](docs/04-secure-boot.md) | ✅ Terminé |
 | [5. TPM + PIN](docs/05-tpm.md) | ⬜ Pas encore fait |
 | 6. Chiffrer Debian (TPM + PIN) | ⬜ Pas encore fait |
 | [En cas de problème](docs/recovery.md) | ⬜ Pas encore testé |
