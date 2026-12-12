@@ -82,6 +82,12 @@ J'ai simplement copié les keyfiles d'Arch pour ces trois partitions : ce sont d
 
 À ne jamais faire : démarrer Arch et Debian en même temps sur ces partitions, par exemple Debian dans une VM d'Arch. Deux systèmes qui montent le même ext4 en même temps le corrompent.
 
+Debian ouvre aussi la partition Timeshift avec le keyfile d'Arch : ses snapshots restent en dehors de sa racine, comme ceux d'Arch. Sa config Timeshift n'a pas eu à changer, car l'UUID du btrfs survit au chiffrement sur place.
+
+![Timeshift sur Debian : partition chiffrée, premier snapshot](img/06-timeshift-debian.jpg)
+
+Un piège : Timeshift affiche les snapshots des deux systèmes dans la même liste. Restaurer un snapshot d'Arch depuis Debian écraserait Debian. Je préfixe donc les commentaires des snapshots Debian par « Headless ».
+
 ## Premier essai : TPM + PIN enrôlé depuis Arch
 
 L'UKI de Debian est signée avec la même clé que celles d'Arch, et démarre par le même chemin. Le PCR 7 est donc identique pour les deux systèmes, et j'ai pu enrôler le TPM depuis Arch :
