@@ -99,8 +99,6 @@ printf '[Autologin]\nUser=darkvador\nSession=niri.desktop\nRelogin=false\n' | su
 
 En contrepartie, le verrouillage de l'écran devient la seule protection quand la machine est allumée : il doit se déclencher à la fermeture du capot et après quelques minutes d'inactivité.
 
-![Démarrage : PIN, puis bureau directement](img/05-demarrage-pin-bureau.gif)
-
 ## Quand le TPM refuse
 
 Une mise à jour du BIOS ou de la liste de révocation Secure Boot change le PCR 7. Le TPM refuse alors de libérer la clé, et je démarre avec la passphrase longue. Ensuite, je réenrôle le TPM :
