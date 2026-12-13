@@ -10,6 +10,10 @@ Réinstaller voulait dire tout reconfigurer, et je n'en avais aucune envie. Alor
 
 J'allume, je tape un PIN court, et j'arrive sur mon bureau. Le TPM libère la clé de la racine, et les autres partitions s'ouvrent toutes seules. Si le TPM refuse (mise à jour du BIOS, disque dans une autre machine), une passphrase prend le relais.
 
+[![Démarrage réel : PIN, puis le bureau](docs/img/05-demarrage-pin-bureau.gif)](docs/img/06-demarrage-pin.mp4)
+
+*Démarrage réel. Clique sur l'animation pour la vidéo en HD.*
+
 | Partie | Chiffrement | Au quotidien | En secours |
 |---|---|---|---|
 | Racine Arch (btrfs) | LUKS2 | TPM2 + PIN | Passphrase + clé de récupération |
