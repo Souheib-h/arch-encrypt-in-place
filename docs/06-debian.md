@@ -143,7 +143,8 @@ Au démarrage, les lignes de systemd défilent, et l'invite du PIN reste lisible
 
 ![Invite du PIN au démarrage de Debian](img/06-invite-pin-debian.jpg)
 
-## Reste à faire
+## La première mise à jour
 
-- `apt full-upgrade` avec une meilleure connexion : les hooks généreront et signeront la nouvelle UKI
-- Refaire la sauvegarde de l'en-tête LUKS de Debian : celle du HDD date du premier enrôlement, pas des slots définitifs (0, 1, 4)
+Avant le premier `apt full-upgrade`, j'ai retiré GRUB et shim de Debian : une mise à jour de GRUB aurait relancé `grub-install` et pu remettre une entrée « debian » devant Arch dans l'ordre de démarrage. Sur Debian 13, `grub-efi-amd64-signed` est protégé, il a fallu `--allow-remove-essential`. J'ai ensuite supprimé `EFI/debian` et `EFI/BOOT` de l'ESP.
+
+La mise à jour elle-même s'est faite en chroot depuis Arch, avec l'ESP montée dans le chroot pour que la nouvelle UKI arrive au bon endroit. Le hook a généré et signé l'UKI du nouveau noyau, et mis à jour `debian.efi`. Le TPM n'a pas eu besoin d'être réenrôlé : le PCR 7 mesure les clés Secure Boot, pas le contenu de l'UKI.
