@@ -1,6 +1,6 @@
 # Démarrage, disques et secours de My-ship
 
-Ce document couvre ce que le dépôt public ne dit pas : les disques chiffrés, le TPM et la réparation depuis une clé USB. Il ne contient ni UUID, ni clé, ni phrase. Les écrans du démarrage sont documentés dans le dépôt `my-ship-dotfiles`, dossier `horizon/`.
+Ce document couvre ce que le dépôt `my-ship-dotfiles` ne dit pas : les disques chiffrés, le TPM et la réparation depuis une clé USB. Il ne contient ni UUID, ni clé, ni phrase. Les écrans du démarrage sont documentés dans le dépôt `my-ship-dotfiles`, dossier `horizon/`.
 
 État décrit : 27 décembre 2026.
 
@@ -8,7 +8,7 @@ Ce document couvre ce que le dépôt public ne dit pas : les disques chiffrés, 
 
 | Quoi | Où |
 |---|---|
-| Phrases LUKS, clé de récupération, mot de passe du BIOS | Bitwarden |
+| Phrases LUKS, clé de récupération, mot de passe du BIOS | Gestionnaire de mots de passe |
 | Copies des en-têtes LUKS | Disque externe Toshiba, partition chiffrée |
 | Configuration du démarrage avec les UUID | `~/sauvegarde-boot/horizon-complet.tar.gz`, à garder privé |
 | Thème, presets, documentation | Dépôt public `my-ship-dotfiles`, dossier `horizon/` |
